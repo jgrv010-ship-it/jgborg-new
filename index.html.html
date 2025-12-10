@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💌 Convite Especial: Você quer sair comigo?</title>
+    <style>
+      /* CSS Otimizado para Apresentação */
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        background-color: #fce4ec; /* Rosa claro suave */
+        font-family: 'Poppins', sans-serif; /* Fonte moderna */
+        flex-direction: column;
+        overflow: hidden; /* Evita barras de rolagem ao mover o botão */
+      }
+
+      .container {
+        background-color: #ffffff;
+        padding: 50px 70px;
+        border-radius: 20px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        max-width: 90%;
+      }
+
+      h1 {
+        color: #d81b60; /* Rosa profundo */
+        margin-bottom: 30px;
+        font-size: 2.8em;
+        letter-spacing: 1px;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        position: relative;
+        min-height: 80px; /* Garante espaço para o botão se mover */
+        margin-top: 30px;
+        user-select: none; /* Não permite selecionar o texto dos botões */
+      }
+
+      button {
+        padding: 15px 35px;
+        font-size: 1.3em;
+        cursor: pointer;
+        border: none;
+        border-radius: 30px;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      #btnSim {
+        background-color: #66bb6a; /* Verde Suave */
+        color: white;
+        z-index: 10; /* Garante que o Sim fique por cima se o Não se mover muito */
+      }
+
+      #btnSim:hover {
+        background-color: #43a047;
+        transform: scale(1.1);
+      }
+
+      #btnNao {
+        background-color: #ef5350; /* Vermelho Suave */
+        color: white;
+        position: absolute;
+        transition: transform 0.1s ease-out; /* Movimento mais rápido */
+        top: 0;
+        /* Posição inicial: 100px à direita do centro para compensar o tamanho do botão "Sim" */
+        left: calc(50% + 50px);
+        transform: translateX(0);
+      }
+
+      /* Estilo para a mensagem de aceitação */
+      #respostaSim {
+        margin-top: 40px;
+        color: #d81b60;
+        font-size: 1.6em;
+        line-height: 1.6;
+        display: none;
+        animation: fadeIn 1s ease-out;
+      }
+
+      .detalhes {
+        margin-top: 25px;
+        font-size: 1.2em;
+        color: #333;
+        background-color: #fff8e1; /* Fundo leve para detalhes */
+        padding: 15px;
+        border-radius: 10px;
+        display: inline-block;
+      }
+
+      .detalhes p {
+        margin: 8px 0;
+        text-align: left;
+      }
+
+      .detalhes strong {
+        color: #d81b60;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Corações */
+      .heart {
+        position: fixed; /* Usa fixed para garantir que o coração não se perca */
+        width: 25px;
+        height: 25px;
+        background-color: #ff69b4;
+        transform: rotate(-45deg);
+        z-index: 9999;
+        animation: float-up 3s ease-out forwards;
+        opacity: 0;
+      }
+
+      .heart::before,
+      .heart::after {
+        content: '';
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        background-color: #ff69b4;
+        border-radius: 50%;
+      }
+
+      .heart::before {
+        top: -12.5px;
+        left: 0;
+      }
+
+      .heart::after {
+        top: 0;
+        left: 12.5px;
+      }
+
+      @keyframes float-up {
+        0% {
+          transform: translate(var(--random-x), 0) rotate(-45deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--random-x), -600px) rotate(-45deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Você aceita sair comigo?</h1>
+
+      <div class="buttons">
+        <button id="btnSim" aria-label="Sim, eu aceito!">Sim</button>
+        <button id="btnNao" aria-label="Não, eu recuso.">Não</button>
+      </div>
+
+      <div id="respostaSim">
+        🎉 **SIM! Eu sabia!** Que alegria, mal posso esperar! 🎉
+        <div class="detalhes">
+          <p>Detalhes do nosso encontro romântico:</p>
+          <p>🗓️ **Dia:** Sábado, 20 de Dezembro de 2025</p>
+          <p>⏰ **Hora:** 19:00h</p>
+          <p>📍 **Local:** **Pizza Nostra**</p>
+          <p>⭐ Vou enviar uma mensagem com mais detalhes em breve!</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const btnNao = document.getElementById('btnNao');
+      const btnSim = document.getElementById('btnSim');
+      const respostaSim = document.getElementById('respostaSim');
+      const buttonsContainer = document.querySelector('.buttons');
+
+      // --- Efeito do botão 'Não' (Impossível de Clicar) ---
+      btnNao.addEventListener('mouseover', moveButton);
+      btnNao.addEventListener('focus', moveButton);
+
+      function moveButton() {
+        const containerRect = buttonsContainer.getBoundingClientRect();
+
+        // Define a área segura para o botão se mover.
+        const range = 250;
+
+        // Coordenadas aleatórias
+        const moveX = Math.random() * range * 2 - range;
+        const moveY = Math.random() * range - range / 2;
+
+        // Aplica a transformação, fazendo-o mover-se para longe do cursor
+        btnNao.style.transform = `translate(${moveX}px, ${moveY}px)`;
+      }
+
+      // --- Efeito do botão 'Sim' (Corações e Revelação da Mensagem) ---
+      btnSim.addEventListener('click', () => {
+        respostaSim.style.display = 'block';
+        buttonsContainer.style.display = 'none';
+
+        respostaSim.classList.add('active');
+
+        // Gera 40 corações flutuantes
+        for (let i = 0; i < 40; i++) {
+          setTimeout(createHeart, i * 50);
+        }
+      });
+
+      function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+
+        const simRect = btnSim.getBoundingClientRect();
+
+        // Centraliza o início do coração no meio da tela
+        heart.style.left = `${simRect.left + simRect.width / 2}px`;
+        heart.style.top = `${simRect.top + simRect.height / 2}px`;
+
+        // Define o desvio horizontal para a animação (variável CSS --random-x)
+        const randomXOffset = (Math.random() - 0.5) * 150; // Desvio de -75px a +75px
+        heart.style.setProperty('--random-x', `${randomXOffset}px`);
+
+        document.body.appendChild(heart);
+
+        // Remove o coração após a animação (3 segundos)
+        setTimeout(() => {
+          heart.remove();
+        }, 3000);
+      }
+    </script>
+  </body>
+</html>
